@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>氣候風險評估學習站｜危害 × 暴露 × 脆弱</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --hazard:    #c0392b;
+    --hazard-lt: #f9e5e3;
+    --hazard-md: #e8a09a;
+    --exposure:  #1a6b8a;
+    --exposure-lt: #e1f0f5;
+    --exposure-md: #7abcd4;
+    --vuln:      #6b4c11;
+    --vuln-lt:   #f5edd8;
+    --vuln-md:   #c9a55a;
+    --risk:      #2c3e50;
+    --bg:        #faf8f5;
+    --text:      #1c1c1e;
+    --muted:     #6b6b6b;
+    --border:    #e0dbd2;
+    --correct:   #27ae60;
+    --wrong:     #e74c3c;
+    --card-bg:   #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── 頁首 ── */
+  header {
+    background: var(--risk);
+    color: #fff;
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent, transparent 20px,
+      rgba(255,255,255,.03) 20px, rgba(255,255,255,.03) 40px
+    );
+  }
+  header h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    font-weight: 900;
+    letter-spacing: .05em;
+    position: relative;
+  }
+  header .subtitle {
+    margin-top: .6rem;
+    font-size: .9rem;
+    color: rgba(255,255,255,.65);
+    font-weight: 300;
+    position: relative;
+  }
+  header .formula-bar {
+    margin-top: 1.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 2rem;
+    padding: .5rem 1.4rem;
+    font-size: .85rem;
+    font-weight: 500;
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .formula-bar .tag {
+    padding: .2rem .7rem;
+    border-radius: 1rem;
+    font-weight: 700;
+    font-size: .8rem;
+  }
+  .tag-h { background: var(--hazard);    color: #fff; }
+  .tag-e { background: var(--exposure);  color: #fff; }
+  .tag-v { background: var(--vuln);      color: #fff; }
+  .tag-r { background: rgba(255,255,255,.25); color: #fff; border: 1px solid rgba(255,255,255,.4); }
+
+  /* ── 法規引用 ── */
+  .law-box {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1.2rem;
+  }
+  .law-card {
+    background: var(--card-bg);
+    border-left: 4px solid var(--risk);
+    border-radius: .5rem;
+    padding: 1rem 1.4rem;
+    font-size: .82rem;
+    color: var(--muted);
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .law-card strong { color: var(--text); }
+
+  /* ── 主體容器 ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1.2rem 4rem;
+  }
+
+  /* ── 區段標題 ── */
+  .section-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 2.5rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  .section-title .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── 概念卡 ── */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+  .concept-card {
+    background: var(--card-bg);
+    border-radius: .8rem;
+    padding: 1.4rem;
+    box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    border-top: 5px solid transparent;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .concept-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+  .concept-card.hazard   { border-top-color: var(--hazard);   background: linear-gradient(180deg, var(--hazard-lt) 0%, #fff 60%); }
+  .concept-card.exposure { border-top-color: var(--exposure); background: linear-gradient(180deg, var(--exposure-lt) 0%, #fff 60%); }
+  .concept-card.vuln     { border-top-color: var(--vuln);     background: linear-gradient(180deg, var(--vuln-lt) 0%, #fff 60%); }
+
+  .concept-card .icon { font-size: 2rem; margin-bottom: .5rem; }
+  .concept-card h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .concept-card .en {
+    font-size: .75rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .6rem;
+  }
+  .concept-card p { font-size: .85rem; color: #444; }
+  .concept-card .def-box {
+    margin-top: .8rem;
+    padding: .6rem .8rem;
+    border-radius: .4rem;
+    font-size: .78rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .hazard   .def-box { background: var(--hazard-lt);   border-left: 3px solid var(--hazard); }
+  .exposure .def-box { background: var(--exposure-lt); border-left: 3px solid var(--exposure); }
+  .vuln     .def-box { background: var(--vuln-lt);     border-left: 3px solid var(--vuln); }
+
+  /* ── 混淆點說明 ── */
+  .confusion-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: .7rem;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    font-size: .84rem;
+  }
+  .confusion-table th {
+    padding: .75rem 1rem;
+    text-align: left;
+    background: var(--risk);
+    color: #fff;
+    font-weight: 600;
+  }
+  .confusion-table td {
+    padding: .7rem 1rem;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .confusion-table tr:last-child td { border-bottom: none; }
+  .confusion-table tr:nth-child(even) td { background: #f7f5f1; }
+  .badge {
+    display: inline-block;
+    padding: .15rem .55rem;
+    border-radius: 1rem;
+    font-size: .72rem;
+    font-weight: 700;
+    color: #fff;
+    margin-right: .3rem;
+  }
+  .bh { background: var(--hazard); }
+  .be { background: var(--exposure); }
+  .bv { background: var(--vuln); }
+
+  /* ── 判斷練習 ── */
+  #quiz-section { margin-top: 2.5rem; }
+
+  .quiz-card {
+    background: var(--card-bg);
+    border-radius: .8rem;
+    padding: 1.6rem;
+    box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    margin-bottom: 1.2rem;
+    border: 2px solid transparent;
+    transition: border-color .3s;
+  }
+  .quiz-card.answered-correct { border-color: var(--correct); }
+  .quiz-card.answered-wrong   { border-color: var(--wrong); }
+
+  .quiz-no {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: .4rem;
+  }
+  .quiz-stem {
+    font-size: .95rem;
+    font-weight: 500;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .quiz-stem .scenario {
+    display: block;
+    font-size: .82rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: .4rem;
+  }
+
+  .options {
+    display: flex;
+    gap: .6rem;
+    flex-wrap: wrap;
+  }
+  .opt-btn {
+    padding: .5rem 1.2rem;
+    border-radius: 2rem;
+    border: 2px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: background .15s, border-color .15s, color .15s, transform .1s;
+  }
+  .opt-btn:hover { transform: translateY(-1px); }
+  .opt-btn.h { border-color: var(--hazard-md);   }
+  .opt-btn.e { border-color: var(--exposure-md); }
+  .opt-btn.v { border-color: var(--vuln-md);     }
+  .opt-btn.correct   { background: var(--correct);  border-color: var(--correct);  color: #fff; }
+  .opt-btn.wrong-sel { background: var(--wrong);    border-color: var(--wrong);    color: #fff; }
+  .opt-btn.reveal    { opacity: .5; cursor: default; }
+  .opt-btn:disabled  { cursor: default; }
+
+  .feedback {
+    margin-top: .8rem;
+    padding: .7rem 1rem;
+    border-radius: .5rem;
+    font-size: .83rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok   { background: #eaf7ee; border-left: 4px solid var(--correct); color: #1d6b3a; }
+  .feedback.ng   { background: #fde9e9; border-left: 4px solid var(--wrong);   color: #922b21; }
+
+  /* ── 計分板 ── */
+  #scoreboard {
+    display: none;
+    background: var(--card-bg);
+    border-radius: .8rem;
+    padding: 1.6rem;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,.1);
+    margin-top: 1.5rem;
+  }
+  #scoreboard h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    margin-bottom: .5rem;
+  }
+  #score-num { font-size: 3rem; font-weight: 900; color: var(--risk); }
+  #score-msg { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
+
+  .restart-btn {
+    margin-top: 1.2rem;
+    display: inline-block;
+    padding: .65rem 2rem;
+    background: var(--risk);
+    color: #fff;
+    border: none;
+    border-radius: 2rem;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .restart-btn:hover { opacity: .85; }
+
+  /* ── 記憶口訣 ── */
+  .mnemonic {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: #fff;
+    border-radius: .8rem;
+    padding: 1.6rem;
+    margin-top: 2rem;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(44,62,80,.25);
+  }
+  .mnemonic h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: rgba(255,255,255,.8);
+    font-weight: 600;
+  }
+  .mnemonic .trio {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: .8rem;
+  }
+  .mnemonic .trio-item {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: .6rem;
+    padding: .8rem 1.2rem;
+    min-width: 120px;
+  }
+  .mnemonic .trio-item .label {
+    font-size: .7rem;
+    letter-spacing: .1em;
+    color: rgba(255,255,255,.55);
+    text-transform: uppercase;
+    margin-bottom: .3rem;
+  }
+  .mnemonic .trio-item .key {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .mnemonic .key-h { color: #f1948a; }
+  .mnemonic .key-e { color: #85c1e9; }
+  .mnemonic .key-v { color: #f0c060; }
+  .mnemonic .tip {
+    font-size: .82rem;
+    color: rgba(255,255,255,.65);
+    line-height: 1.6;
+    max-width: 480px;
+    margin: .6rem auto 0;
+  }
+
+  /* ── 頁尾 ── */
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: .75rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 600px) {
+    .concept-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── 頁首 ── -->
+<header>
+  <h1>氣候風險評估判斷練習</h1>
+  <p class="subtitle">環境部《氣候變遷風險評估作業準則》第2條｜概念辨析與情境練習</p>
+  <div class="formula-bar">
+    <span class="tag tag-h">危害度</span>
+    <span>×</span>
+    <span class="tag tag-e">暴露度</span>
+    <span>×</span>
+    <span class="tag tag-v">脆弱度</span>
+    <span>=</span>
+    <span class="tag tag-r">風 險</span>
+  </div>
+</header>
+
+<!-- ── 法規引用 ── -->
+<div class="law-box">
+  <div class="law-card">
+    <strong>法規依據</strong>｜環境部《氣候變遷風險評估作業準則》第2條：<br>
+    「<strong>危害度</strong>」指氣候相關事件或趨勢發生之機率及強度；
+    「<strong>暴露度</strong>」指人員、生計、物種或生態系統、環境服務及資源、基礎設施，或經濟、社會或文化資產，處於可能遭受不利影響之位置及環境；
+    「<strong>脆弱度</strong>」指系統易受氣候變遷不利影響，或因應能力不足，而難以調適之程度。
+    <br><span style="color:#aaa;font-size:.76rem;">參考：<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=O0020143&flno=2" target="_blank" style="color:#aaa;">法規全文連結</a></span>
+  </div>
+</div>
+
+<main>
+
+  <!-- ── 概念說明 ── -->
+  <div class="section-title">
+    <div class="dot" style="background:var(--risk)"></div>
+    三個核心概念
+  </div>
+  <div class="concept-grid">
+    <div class="concept-card hazard">
+      <div class="icon">⚡</div>
+      <h3>危害度 Hazard</h3>
+      <div class="en">Hazard</div>
+      <p>氣候事件<strong>本身</strong>發生的機率與強度。<br>關鍵問：<em>「這個天氣/氣候現象有多嚴重？多常發生？」</em></p>
+      <div class="def-box">
+        例：颱風風速、年均溫上升幅度、極端降雨發生頻率、海平面上升速率
+      </div>
+    </div>
+    <div class="concept-card exposure">
+      <div class="icon">📍</div>
+      <h3>暴露度 Exposure</h3>
+      <div class="en">Exposure</div>
+      <p>人員、財物、基礎設施<strong>處於危害影響範圍內</strong>的程度。<br>關鍵問：<em>「有什麼東西、有多少人在那個危險的地方？」</em></p>
+      <div class="def-box">
+        例：洪水平原內的人口數、海岸低地的農地面積、颱風路徑上的工廠數量
+      </div>
+    </div>
+    <div class="concept-card vuln">
+      <div class="icon">🛡</div>
+      <h3>脆弱度 Vulnerability</h3>
+      <div class="en">Vulnerability</div>
+      <p>系統<strong>抵抗或調適</strong>氣候衝擊的能力有多弱。<br>關鍵問：<em>「受衝擊時，有沒有能力恢復或應對？」</em></p>
+      <div class="def-box">
+        例：老舊建築耐震等級低、低收入戶缺乏避難資源、偏鄉醫療設施不足
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 容易混淆點 ── -->
+  <div class="section-title">
+    <div class="dot" style="background:var(--wrong)"></div>
+    常見混淆點對照
+  </div>
+  <table class="confusion-table">
+    <thead>
+      <tr>
+        <th>情境描述</th>
+        <th>容易誤判為</th>
+        <th>正確分類</th>
+        <th>判斷關鍵</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>「這個村莊位於河川氾濫區」</td>
+        <td><span class="badge bh">危害度</span>（以為是談洪水）</td>
+        <td><span class="badge be">暴露度</span></td>
+        <td>說的是<em>位置</em>，不是洪水本身有多大</td>
+      </tr>
+      <tr>
+        <td>「年均溫較過去上升1.5°C」</td>
+        <td><span class="badge bv">脆弱度</span>（以為是衝擊程度）</td>
+        <td><span class="badge bh">危害度</span></td>
+        <td>說的是氣候事件<em>強度</em>，非承受能力</td>
+      </tr>
+      <tr>
+        <td>「農民缺乏灌溉備援系統」</td>
+        <td><span class="badge be">暴露度</span>（以為是農田被影響）</td>
+        <td><span class="badge bv">脆弱度</span></td>
+        <td>說的是<em>應對能力不足</em>，非處於危害範圍</td>
+      </tr>
+      <tr>
+        <td>「颱風登陸機率達80%」</td>
+        <td><span class="badge be">暴露度</span>（以為是面對颱風）</td>
+        <td><span class="badge bh">危害度</span></td>
+        <td>說的是事件<em>發生機率</em>，屬於危害本身</td>
+      </tr>
+      <tr>
+        <td>「學校位於山坡地土石流潛勢區」</td>
+        <td><span class="badge bv">脆弱度</span>（以為是學校很脆弱）</td>
+        <td><span class="badge be">暴露度</span></td>
+        <td>說的是學校<em>所在位置</em>，非其應對能力</td>
+      </tr>
+      <tr>
+        <td>「獨居老人不知如何疏散」</td>
+        <td><span class="badge be">暴露度</span>（以為是人在危險地點）</td>
+        <td><span class="badge bv">脆弱度</span></td>
+        <td>說的是<em>因應能力不足</em>（資訊不足、行動受限）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── 記憶口訣 ── -->
+  <div class="mnemonic">
+    <h3>⚓ 判斷三問口訣</h3>
+    <div class="trio">
+      <div class="trio-item">
+        <div class="label">問一</div>
+        <div class="key key-h">它有多猛烈？</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.5);margin-top:.3rem">→ 危害度</div>
+      </div>
+      <div class="trio-item">
+        <div class="label">問二</div>
+        <div class="key key-e">有什麼在那裡？</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.5);margin-top:.3rem">→ 暴露度</div>
+      </div>
+      <div class="trio-item">
+        <div class="label">問三</div>
+        <div class="key key-v">能不能應付？</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.5);margin-top:.3rem">→ 脆弱度</div>
+      </div>
+    </div>
+    <p class="tip">
+      遇到題目時，先問「這句話的<strong>主詞</strong>是氣候事件、是受影響的對象，還是應對能力」，就能快速定位。
+    </p>
+  </div>
+
+  <!-- ── 判斷練習 ── -->
+  <div class="section-title" id="quiz-section">
+    <div class="dot" style="background:var(--exposure)"></div>
+    情境判斷練習（共 15 題）
+  </div>
+  <div id="quiz-container"></div>
+  <div id="scoreboard">
+    <h3>🎯 練習完成！</h3>
+    <div id="score-num"></div>
+    <div id="score-msg"></div>
+    <button class="restart-btn" onclick="restartQuiz()">重新練習</button>
+  </div>
+
+</main>
+
+<footer>
+  本頁依據《氣候變遷風險評估作業準則》第2條製作，供學習參考用途。<br>
+  概念定義以法規原文為準。
+</footer>
+
+<script>
+const QUESTIONS = [
+  {
+    stem: "根據氣象預報，本市未來30年極端降雨事件（單日雨量超過200mm）的發生頻率將增加3倍。",
+    scenario: "情境：氣象分析報告摘要",
+    answer: "H",
+    feedback: "這描述的是氣候事件（極端降雨）本身的「發生頻率增加」，屬於危害度——危害有多強、多常發生。"
+  },
+  {
+    stem: "市區有2萬名居民居住在距海岸500公尺以內的低窪地區。",
+    scenario: "情境：人口分布調查",
+    answer: "E",
+    feedback: "「居民位於低窪海岸地帶」描述的是人員所在位置（處於可能遭受不利影響之處），屬於暴露度。"
+  },
+  {
+    stem: "偏遠地區的老舊橋梁結構強度不符合現行耐洪標準，且無替代道路。",
+    scenario: "情境：基礎設施評估",
+    answer: "V",
+    feedback: "橋梁老舊、結構不足、無替代路線，描述的是「難以應對衝擊」的程度，屬於脆弱度。"
+  },
+  {
+    stem: "本地颱風平均風速較20年前增強約15%，且路徑更趨近本島。",
+    scenario: "情境：歷史氣候趨勢分析",
+    answer: "H",
+    feedback: "颱風風速增強、路徑改變，描述的是氣候危害本身的強度與機率，屬於危害度。"
+  },
+  {
+    stem: "觀光農場位於政府公告的土石流紅色警戒潛勢溪流影響範圍內。",
+    scenario: "情境：土地使用調查",
+    answer: "E",
+    feedback: "農場「位於」土石流影響範圍，說的是位置與所處環境，屬於暴露度——不是說農場本身不夠強壯，而是它在危險地方。"
+  },
+  {
+    stem: "該社區以65歲以上獨居長者為主，缺乏社區自主防災組織，且無緊急聯絡網絡。",
+    scenario: "情境：社區脆弱族群盤點",
+    answer: "V",
+    feedback: "獨居長者、缺乏防災組織、無聯絡網絡，均指向「因應能力薄弱」，屬於脆弱度。"
+  },
+  {
+    stem: "根據IPCC報告，本世紀末台灣周邊海域海平面可能上升30至80公分。",
+    scenario: "情境：氣候科學推估",
+    answer: "H",
+    feedback: "海平面上升幅度是氣候變遷本身的「強度推估」，屬於危害度。不要因為「影響台灣」就誤判為暴露度。"
+  },
+  {
+    stem: "港口碼頭內停放約800艘漁船及設備，且位於颱風常見侵台路徑的沿岸地帶。",
+    scenario: "情境：港口資產盤點",
+    answer: "E",
+    feedback: "漁船與設備「位於颱風路徑沿岸」，描述的是財物處於危害影響範圍，屬於暴露度。"
+  },
+  {
+    stem: "該縣市農業灌溉用水90%依賴單一水庫，缺乏備援水源，且水庫淤積嚴重。",
+    scenario: "情境：水資源管理評估",
+    answer: "V",
+    feedback: "單一水源、缺乏備援、淤積嚴重，代表面對乾旱時的「調適能力不足」，屬於脆弱度。"
+  },
+  {
+    stem: "氣候模型推估本地年均溫至2050年將上升1.8°C，且熱浪日數（日最高氣溫超過36°C）從每年5天增至18天。",
+    scenario: "情境：氣候推估報告",
+    answer: "H",
+    feedback: "年均溫上升幅度、熱浪日數增加，這些是氣候事件的「發生頻率與強度」，屬於危害度。"
+  },
+  {
+    stem: "學校位於地勢低窪地區，且鄰近容易溢堤的河段，颱風期間曾多次淹水。",
+    scenario: "情境：學校環境調查",
+    answer: "E",
+    feedback: "學校「位於低窪地區」、「鄰近易溢堤河段」——這說的是位置，屬於暴露度，而非學校建築品質（脆弱度）問題。"
+  },
+  {
+    stem: "該鄉鎮平均家庭收入偏低，居民購買保險比率極低，且多數住宅為40年以上老屋。",
+    scenario: "情境：社會經濟調查",
+    answer: "V",
+    feedback: "低收入、缺乏保險、老舊住宅——這些反映的是「無力承擔損失或恢復」的脆弱程度，屬於脆弱度。"
+  },
+  {
+    stem: "根據研究，本地颱風伴隨的瞬間最大陣風近年有增強趨勢，且超過17級的機率提高。",
+    scenario: "情境：氣象研究摘要",
+    answer: "H",
+    feedback: "颱風風速趨勢與超標機率，描述的是危害本身的「機率與強度」，屬於危害度。"
+  },
+  {
+    stem: "本市共有15間護理之家，其中12間位於洪水潛勢範圍內，收容總人數逾800人。",
+    scenario: "情境：安養機構普查",
+    answer: "E",
+    feedback: "護理之家「位於洪水潛勢範圍內」且有800人，說的是人員與設施所在位置，屬於暴露度。（若題目改問「這些機構疏散計畫不足」，才是脆弱度。）"
+  },
+  {
+    stem: "偏遠部落道路僅一條聯外省道，颱風期間易中斷，且無直升機停機坪，醫療資源極度匱乏。",
+    scenario: "情境：原住民族聚落調查",
+    answer: "V",
+    feedback: "道路單一、無停機坪、醫療匱乏——這些代表部落「難以因應或恢復」，屬於脆弱度。若說「部落位於山谷中」則是暴露度；若說「颱風風速強」則是危害度。"
+  }
+];
+
+let score = 0;
+let answered = 0;
+const TOTAL = QUESTIONS.length;
+
+function getLabel(code) {
+  return { H: '危害度', E: '暴露度', V: '脆弱度' }[code];
+}
+function getClass(code) {
+  return { H: 'h', E: 'e', V: 'v' }[code];
+}
+
+function buildQuiz() {
+  score = 0; answered = 0;
+  const container = document.getElementById('quiz-container');
+  const board = document.getElementById('scoreboard');
+  board.style.display = 'none';
+  container.innerHTML = '';
+
+  QUESTIONS.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.id = `qcard-${i}`;
+
+    card.innerHTML = `
+      <div class="quiz-no">第 ${i+1} 題 / 共 ${TOTAL} 題</div>
+      <div class="quiz-stem">
+        <span class="scenario">📋 ${q.scenario}</span>
+        ${q.stem}
+      </div>
+      <div class="options">
+        <button class="opt-btn h" data-q="${i}" data-opt="H" onclick="checkAns(${i},'H')">⚡ 危害度</button>
+        <button class="opt-btn e" data-q="${i}" data-opt="E" onclick="checkAns(${i},'E')">📍 暴露度</button>
+        <button class="opt-btn v" data-q="${i}" data-opt="V" onclick="checkAns(${i},'V')">🛡 脆弱度</button>
+      </div>
+      <div class="feedback" id="fb-${i}"></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function checkAns(qi, choice) {
+  const q = QUESTIONS[qi];
+  const card = document.getElementById(`qcard-${qi}`);
+  const fb   = document.getElementById(`fb-${qi}`);
+
+  // disable all buttons for this question
+  card.querySelectorAll('.opt-btn').forEach(btn => {
+    const opt = btn.getAttribute('data-opt');
+    btn.disabled = true;
+    if (opt === q.answer) {
+      btn.classList.add('correct');
+    } else if (opt === choice && choice !== q.answer) {
+      btn.classList.add('wrong-sel');
+    } else {
+      btn.classList.add('reveal');
+    }
+  });
+
+  const isCorrect = (choice === q.answer);
+  if (isCorrect) {
+    score++;
+    card.classList.add('answered-correct');
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `✅ <strong>正確！</strong>答案是「${getLabel(q.answer)}」。${q.feedback}`;
+  } else {
+    card.classList.add('answered-wrong');
+    fb.className = 'feedback show ng';
+    fb.innerHTML = `❌ <strong>答錯了。</strong>正確答案是「${getLabel(q.answer)}」。${q.feedback}`;
+  }
+
+  answered++;
+  if (answered === TOTAL) {
+    setTimeout(showScore, 800);
+  }
+}
+
+function showScore() {
+  const board = document.getElementById('scoreboard');
+  board.style.display = 'block';
+  document.getElementById('score-num').textContent = `${score} / ${TOTAL}`;
+  const pct = Math.round(score / TOTAL * 100);
+  let msg = '';
+  if (pct === 100) msg = '🎊 滿分！概念辨析完全掌握！';
+  else if (pct >= 80) msg = '👍 優秀！只需再複習少數混淆點。';
+  else if (pct >= 60) msg = '📖 不錯，建議重新閱讀混淆點對照表。';
+  else msg = '💪 繼續加油！多練習幾次，掌握三問口訣。';
+  document.getElementById('score-msg').textContent = `得分率 ${pct}%　${msg}`;
+  board.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function restartQuiz() {
+  buildQuiz();
+  document.getElementById('quiz-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
